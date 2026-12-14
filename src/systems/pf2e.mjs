@@ -133,8 +133,12 @@ export async function export_actor(actor) {
     // currency shape is the four coins.
     // `coins` is an alias pf2e has marked for deprecation; `currency` is the
     // same object under its lasting name.
-    const {pp = 0, gp = 0, sp = 0, cp = 0} =
-        actor.inventory.currency ?? actor.inventory.coins
+    const {
+        pp = 0,
+        gp = 0,
+        sp = 0,
+        cp = 0
+    } = actor.inventory.currency ?? actor.inventory.coins
 
     const strikes = (
         await Promise.all(
