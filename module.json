@@ -23,8 +23,8 @@
         "manifest": "https://raw.githubusercontent.com/foundryvtt/dnd5e/master/system.json",
         "compatibility": {
           "minimum": "5.0.0",
-          "verified": "6.0.3",
-          "maximum": "6.0.999"
+          "verified": "6.1.2",
+          "maximum": "6.1.999"
         }
       },
       {
@@ -32,8 +32,8 @@
         "manifest": "https://raw.githubusercontent.com/foundryvtt/pf2e/v14-dev/system.pf2e.json",
         "compatibility": {
           "minimum": "8.0.0",
-          "verified": "8.5.1",
-          "maximum": "8.5.999"
+          "verified": "8.7.2",
+          "maximum": "8.7.999"
         }
       },
       {
@@ -41,8 +41,8 @@
         "manifest": "https://github.com/Miskatonic-Investigative-Society/CoC7-FoundryVTT/releases/latest/download/system.json",
         "compatibility": {
           "minimum": "8.15",
-          "verified": "8.15",
-          "maximum": "8.15.999"
+          "verified": "9.2",
+          "maximum": "9.2.999"
         }
       }
     ],
