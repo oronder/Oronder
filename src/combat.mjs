@@ -4,9 +4,11 @@ import {
     COMBAT_ENABLED,
     COMBAT_HEALTH_ESTIMATE,
     COMBAT_HEALTH_ESTIMATE_TYPE,
+    COMBAT_LIVE_UPDATES,
     MODULE_ID
 } from './constants.mjs'
 import {actor_to_discord_ids} from './sync.mjs'
+import {hp_path, read_hp} from './remote.mjs'
 
 const on_combat_start = async (combat, updateData) => {
     const roundRender = parse_combat_round({...combat, ...updateData})
@@ -28,6 +30,82 @@ const on_combat_round = async (combat, updateData, updateOptions) => {
     socket.emit('combat', roundRender + turnRender)
 }
 
+/**
+ * The combatant for this actor, if there is a running combat and players can
+ * see it there.
+ * @param {Actor} actor
+ */
+function visible_combatant(actor) {
+    const combat = game.combat
+    if (!combat?.started) return null
+    const combatant = combat.combatants.find(c => c.actor?.uuid === actor.uuid)
+    if (!combatant || combatant.hidden || combatant.token?.hidden) return null
+    return combatant
+}
+
+// Hit points as they were before an update, kept between the preUpdate and
+// update hooks of the client making the change.
+const hp_before = new Map()
+
+const on_pre_update_actor = (actor, data) => {
+    if (foundry.utils.getProperty(data, hp_path()) !== undefined) {
+        hp_before.set(actor.uuid, read_hp(actor))
+    }
+}
+
+const on_update_actor = (actor, data, options, userId) => {
+    const before = hp_before.get(actor.uuid)
+    hp_before.delete(actor.uuid)
+    if (!before || userId !== game.user.id) return
+
+    const combatant = visible_combatant(actor)
+    if (!combatant) return
+
+    const after = read_hp(actor)
+    const delta = after.value + after.temp - (before.value + before.temp)
+    if (!delta) return
+
+    const setting = game.settings.get(MODULE_ID, COMBAT_HEALTH_ESTIMATE)
+    const health = hp =>
+        get_health({...hp, effectiveMax: hp.max}, setting, actor.type)
+    const estimated =
+        setting === COMBAT_HEALTH_ESTIMATE_TYPE.All ||
+        (setting === COMBAT_HEALTH_ESTIMATE_TYPE.Monsters &&
+            actor.type !== 'character')
+
+    if (estimated) {
+        // Exact numbers stay hidden: only say so when the description moves.
+        if (health(before) === health(after)) return
+        socket.emit('combat', `**${combatant.name}** is now ${health(after)}`)
+    } else if (delta < 0) {
+        socket.emit(
+            'combat',
+            `**${combatant.name}** takes ${-delta} damage <${health(after)}>`
+        )
+    } else {
+        socket.emit(
+            'combat',
+            `**${combatant.name}** regains ${delta} HP <${health(after)}>`
+        )
+    }
+}
+
+const on_effect = verb => (effect, options, userId) => {
+    if (userId !== game.user.id || !effect.statuses?.size) return
+    const actor = effect.target
+    if (!(actor instanceof Actor)) return
+    const combatant = visible_combatant(actor)
+    if (!combatant) return
+    socket.emit('combat', `**${combatant.name}** ${verb} ${effect.name}`)
+}
+
+const LIVE_HOOKS = {
+    preUpdateActor: on_pre_update_actor,
+    updateActor: on_update_actor,
+    createActiveEffect: on_effect('is now'),
+    deleteActiveEffect: on_effect('is no longer')
+}
+
 export function set_combat_hooks() {
     Logger.info('Setting Combat Hooks.')
 
@@ -39,13 +117,24 @@ export function set_combat_hooks() {
     }
 
     // Turn off hooks
-    ;['combatStart', 'combatTurn', 'combatRound'].forEach(turn_off_hook)
+    ;[
+        'combatStart',
+        'combatTurn',
+        'combatRound',
+        ...Object.keys(LIVE_HOOKS)
+    ].forEach(turn_off_hook)
 
     // Turn them back on
     if (game.settings.get(MODULE_ID, COMBAT_ENABLED)) {
         combat_hooks.combatStart = Hooks.on('combatStart', on_combat_start)
         combat_hooks.combatTurn = Hooks.on('combatTurn', on_combat_turn)
         combat_hooks.combatRound = Hooks.on('combatRound', on_combat_round)
+
+        if (game.settings.get(MODULE_ID, COMBAT_LIVE_UPDATES)) {
+            for (const [key, fn] of Object.entries(LIVE_HOOKS)) {
+                combat_hooks[key] = Hooks.on(key, fn)
+            }
+        }
     }
 }
 
@@ -158,11 +247,9 @@ function get_health(hp, combatHealthSetting, actorType) {
     }
 
     const get_health_estimate = hp => {
-        const pct = Math.round(
-            hp.effectiveMax ? (hp.value / hp.effectiveMax) * 100 : 0,
-            0,
-            100
-        )
+        // effectiveMax is dnd5e's; other systems only have max.
+        const max = hp.effectiveMax ?? hp.max
+        const pct = Math.round(max ? (hp.value / max) * 100 : 0, 0, 100)
         switch (true) {
             case pct > 99:
                 return game.i18n.localize('oronder.Unharmed')

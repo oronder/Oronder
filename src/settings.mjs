@@ -3,6 +3,7 @@ import {
     COMBAT_ENABLED,
     COMBAT_HEALTH_ESTIMATE,
     COMBAT_HEALTH_ESTIMATE_TYPE,
+    COMBAT_LIVE_UPDATES,
     ID_MAP,
     MODULE_ID,
     ORONDER_CONFIGURATION_FORM,
@@ -25,6 +26,12 @@ export const registerSettings = async () => {
         default: {}
     })
     game.settings.register(MODULE_ID, COMBAT_ENABLED, {
+        scope: 'world',
+        type: Boolean,
+        config: false,
+        default: false
+    })
+    game.settings.register(MODULE_ID, COMBAT_LIVE_UPDATES, {
         scope: 'world',
         type: Boolean,
         config: false,

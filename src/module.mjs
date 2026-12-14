@@ -5,6 +5,7 @@ import {del_actor, sync_actor} from './sync.mjs'
 import {set_monks_token_bar_hooks} from './monks_token_bar.mjs'
 import {register_combat_settings_toggle, set_combat_hooks} from './combat.mjs'
 import {set_incoming_hooks} from './incoming.mjs'
+import {set_remote_hooks} from './remote.mjs'
 
 export let socket
 export let session_id
@@ -248,6 +249,7 @@ export function open_socket_with_oronder(update = false) {
 
     set_monks_token_bar_hooks()
     set_incoming_hooks()
+    set_remote_hooks()
     set_combat_hooks()
 }
 

@@ -93,6 +93,8 @@
   "oronder.Combat-Tracking-Enable-Label": "Oronder will post changes in the combat tracker to the Combat Channel configured below.",
   "oronder.Combat-Channel": "Combat Channel",
   "oronder.Combat-Channel-Label": "Channel where Combat Tracking Messages will be posted.",
+  "oronder.Combat-Live-Updates": "Publish Hit Point and Condition Changes",
+  "oronder.Combat-Live-Updates-Label": "During combat, Oronder will post damage, healing and conditions to the Combat Channel as they happen. Hidden combatants are left out.",
   "oronder.Combat-Health-Estimate": "Combat Health Estimate",
   "oronder.Combat-Health-Estimate-Label": "Select whose health will be described(i.e. Healthy) rather than shown (HP 8/9).",
   "oronder.Auth-Unset-Error": "Oronder Discord App has not yet been linked with Foundry!"
