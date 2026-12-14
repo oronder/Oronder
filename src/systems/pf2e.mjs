@@ -131,6 +131,7 @@ export async function export_actor(actor) {
     const {xp} = actor.system.details
     // pf2e also carries Starfinder currencies (credits, upb); the shared
     // currency shape is the four coins.
+    //
     // `coins` is an alias pf2e has marked for deprecation; `currency` is the
     // same object under its lasting name.
     const {
