@@ -219,6 +219,14 @@
                 <p class="hint">{{localize "oronder.Combat-Channel-Label"}}</p>
             </div>
             <div class="form-group">
+                <label for="combat_live_updates">{{localize "oronder.Combat-Live-Updates"}}</label>
+                <div class="form-fields">
+                    <input type="checkbox" id="combat_live_updates" name="combat_live_updates"
+                           {{checked combat_live_updates}} {{#unless combat_tracking_enabled}}disabled{{/unless}}>
+                </div>
+                <p class="hint">{{localize "oronder.Combat-Live-Updates-Label"}}</p>
+            </div>
+            <div class="form-group">
                 <label for="combat_health_estimate">{{localize "oronder.Combat-Health-Estimate"}}</label>
                 <div class="form-fields">
                     <select id="combat_health_estimate" name="combat_health_estimate" data-dtype="Number"

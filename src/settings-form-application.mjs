@@ -4,6 +4,7 @@ import {
     COMBAT_ENABLED,
     COMBAT_HEALTH_ESTIMATE,
     COMBAT_HEALTH_ESTIMATE_TYPE,
+    COMBAT_LIVE_UPDATES,
     DAYS_OF_WEEK,
     ID_MAP,
     MODULE_ID,
@@ -73,6 +74,10 @@ export class OronderSettingsFormApplication extends HandlebarsApplicationMixin(
             combat_tracking_enabled: game.settings.get(
                 MODULE_ID,
                 COMBAT_ENABLED
+            ),
+            combat_live_updates: game.settings.get(
+                MODULE_ID,
+                COMBAT_LIVE_UPDATES
             ),
             players: game.users
                 .filter(user => user.role < 3)
@@ -147,8 +152,12 @@ export class OronderSettingsFormApplication extends HandlebarsApplicationMixin(
 
         this.object.guild.roll_discord_to_foundry = data.roll_discord_to_foundry
         this.object.combat_tracking_enabled = data.combat_tracking_enabled
-        // combat_channel and combat_health_estimate are disabled, and so omitted
-        // from the form data, while combat tracking is off.
+        // combat_channel, combat_live_updates and combat_health_estimate are
+        // disabled, and so omitted from the form data, while combat tracking
+        // is off.
+        if ('combat_live_updates' in data) {
+            this.object.combat_live_updates = data.combat_live_updates
+        }
         if ('combat_channel' in data) {
             this.object.guild.combat_channel_id = data.combat_channel
         }
@@ -267,6 +276,11 @@ export class OronderSettingsFormApplication extends HandlebarsApplicationMixin(
             MODULE_ID,
             COMBAT_ENABLED,
             this.object.combat_tracking_enabled
+        )
+        await game.settings.set(
+            MODULE_ID,
+            COMBAT_LIVE_UPDATES,
+            Boolean(this.object.combat_live_updates)
         )
         await game.settings.set(
             MODULE_ID,

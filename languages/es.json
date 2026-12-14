@@ -93,6 +93,8 @@
   "oronder.Combat-Tracking-Enable-Label": "Oronder publicará los cambios en el tracker de combate en el canal de combate configurado a continuación.",
   "oronder.Combat-Channel": "Canal de combate",
   "oronder.Combat-Channel-Label": "Canal donde se publicarán los mensajes del tracker de combate.",
+  "oronder.Combat-Live-Updates": "Publicar cambios de puntos de golpe y condiciones",
+  "oronder.Combat-Live-Updates-Label": "Durante el combate, Oronder publicará el daño, la curación y las condiciones en el canal de combate a medida que ocurran. Los combatientes ocultos se omiten.",
   "oronder.Combat-Health-Estimate": "Estimación de salud en combate",
   "oronder.Combat-Health-Estimate-Label": "Selecciona de quién se describirá la salud (ej. Sin heridas) en lugar de mostrarse en valores numéricos (ej. HP 8/9).",
   "oronder.Auth-Unset-Error": "¡La aplicación de Discord de Oronder aún no ha sido vinculada con Foundry!"

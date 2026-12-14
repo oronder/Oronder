@@ -93,6 +93,8 @@
   "oronder.Combat-Tracking-Enable-Label": "Oronderは戦闘トラッカーの変更を以下に指定した戦闘チャンネルへ投稿します。",
   "oronder.Combat-Channel": "戦闘チャンネル",
   "oronder.Combat-Channel-Label": "戦闘関連メッセージが投稿されるチャンネル。",
+  "oronder.Combat-Live-Updates": "ヒットポイントと状態の変化を投稿",
+  "oronder.Combat-Live-Updates-Label": "戦闘中、ダメージ・回復・状態の変化を発生時に戦闘チャンネルへ投稿します。非表示の戦闘参加者は含まれません。",
   "oronder.Combat-Health-Estimate": "戦闘時のみなし体力",
   "oronder.Combat-Health-Estimate-Label": "体力が表示される（HP 8/9）かわりに、説明される者を選択します（例：健康）。",
   "oronder.Auth-Unset-Error": "Oronder Discord AppがFoundryにまだ連携されていません！"
